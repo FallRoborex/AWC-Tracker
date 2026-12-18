@@ -1,0 +1,13 @@
+name: awc-tracker
+
+services:
+  web:
+    build: .
+    init: true
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_DB: awc
+      POSTGRES_USER: awc
+      POSTGRES_PASSWORD: local-development-only
+    volumes:
+      - .:/app
