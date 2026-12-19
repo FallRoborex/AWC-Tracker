@@ -61,7 +61,7 @@ class JoinedChallenge(models.Model):
 
 
 class Pick(models.Model):
-    class Status(models.TextField):
+    class Status(models.TextChoices):
         PLANNED = "planned", "Planned"
         WATCHING = "watching", "Watching"
         ON_HOLD = "on_hold", "On hold"
@@ -70,10 +70,10 @@ class Pick(models.Model):
 
     joined_challenge = models.ForeignKey(JoinedChallenge, on_delete=models.CASCADE, related_name="picks")
 
-    slots = models.ForeignKey(Slot, on_delete=models.PROTECT, related_name="picks")
+    slot = models.ForeignKey(Slot, on_delete=models.PROTECT, related_name="picks")
     anime = models.ForeignKey(Anime, on_delete=models.PROTECT, related_name="picks")
     status = models.CharField(max_length=16, choices=Status, default=Status.PLANNED)
-    finished_on = models.DateField(name=True, blank=True)
+    finished_on = models.DateField(null=True, blank=True)
 
     # False once the user swap it out
     is_current = models.BooleanField(default=True)
@@ -84,10 +84,10 @@ class Pick(models.Model):
     class Meta:
         constraints = [
             models.UniqueConstraint(
-                fields=["joined_challenge", "slot"], 
+                fields=["joined_challenge", "slot"],
                 condition=Q(is_current=True),
-                name="anime_used_once_per_challenge"
-            ), 
+                name="one_current_pick_per_slot"
+            ),
             models.UniqueConstraint(
                 fields=["joined_challenge", "anime"],
                 condition=Q(is_current=True),
