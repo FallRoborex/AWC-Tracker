@@ -40,3 +40,21 @@ class Anime(models.Model):
     def __str__(self):
         return self.title
 
+class JoinedChallenge(models.Model):
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="joined_challenges"
+    )
+
+    challenge = models.ForeignKey(Challenge, on_delete=models.PROTECT, related_name="joins")
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user", "challenge"], name= "unique_challenge_per_user"
+                
+            ),
+        ]
+
+
+    def __str__(self):
+        return f"{self.user} in {self.challenge}"
